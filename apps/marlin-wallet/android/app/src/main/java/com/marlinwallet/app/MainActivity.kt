@@ -75,7 +75,7 @@ class MainActivity : ReactActivity() {
     // Set up callback to be notified when listener is ready
     PaymentRequestModule.setReadyCallback {
       if (pendingPaymentUri != null) {
-        tryToSendPendingPaymentRequest()
+        tryToSendPendingPaymentRequestToReact()
       }
       if (pendingSharedImageDataUrl != null) {
         tryToSendPendingSharedImage()
@@ -93,7 +93,7 @@ class MainActivity : ReactActivity() {
     
     // Check if we have a pending payment request to send
     if (pendingPaymentUri != null) {
-      tryToSendPendingPaymentRequest()
+      tryToSendPendingPaymentRequestToReact()
     }
     if (pendingSharedImageDataUrl != null) {
       tryToSendPendingSharedImage()
@@ -181,7 +181,7 @@ class MainActivity : ReactActivity() {
                   else -> uriSuffix // Unknown identifier, use as-is
                 }
                 
-                sendPaymentRequest(uri)
+                sendPaymentRequestToReact(uri)
               }
             }
           }
@@ -192,7 +192,7 @@ class MainActivity : ReactActivity() {
       Intent.ACTION_VIEW -> {
         val uri = intent.data?.toString()
         if (uri != null) {
-          sendPaymentRequest(uri)
+          sendPaymentRequestToReact(uri)
         }
       }
 
@@ -382,9 +382,9 @@ class MainActivity : ReactActivity() {
   /**
    * Store a payment request URI and schedule sending to React Native (for app launch)
    */
-  private fun setPendingPaymentRequest(uri: String) {
+  private fun setPendingPaymentRequestForReact(uri: String) {
     pendingPaymentUri = uri
-    tryToSendPendingPaymentRequest()
+    tryToSendPendingPaymentRequestToReact()
   }
   
   /**
@@ -401,7 +401,7 @@ class MainActivity : ReactActivity() {
   /**
    * Send payment request to React Native, falling back to pending if app is not ready
    */
-  private fun sendPaymentRequest(uri: String) {
+  private fun sendPaymentRequestToReact(uri: String) {
     val reactContext = getReactContext()
     val listenerReady = PaymentRequestModule.isListenerReady()
     
@@ -413,11 +413,11 @@ class MainActivity : ReactActivity() {
       } catch (e: Exception) {
         Log.e(TAG, "Error sending payment request", e)
         // Fallback: store for later
-        setPendingPaymentRequest(uri)
+        setPendingPaymentRequestForReact(uri)
       }
     } else {
       // ReactContext not available yet or listener not ready, store for later
-      setPendingPaymentRequest(uri)
+      setPendingPaymentRequestForReact(uri)
     }
   }
   
@@ -428,7 +428,7 @@ class MainActivity : ReactActivity() {
   private fun retryPendingPaymentRequest(attempt: Int) {
     if (attempt < 30) {
       Handler(Looper.getMainLooper()).postDelayed({
-        tryToSendPendingPaymentRequest(attempt + 1)
+        tryToSendPendingPaymentRequestToReact(attempt + 1)
       }, 200)
     }
   }
@@ -437,7 +437,7 @@ class MainActivity : ReactActivity() {
    * Try to send pending payment request to React Native (New Architecture)
    * Waits for listener to be ready
    */
-  private fun tryToSendPendingPaymentRequest(attempt: Int = 0) {
+  private fun tryToSendPendingPaymentRequestToReact(attempt: Int = 0) {
     if (pendingPaymentUri == null) {
       return
     }
