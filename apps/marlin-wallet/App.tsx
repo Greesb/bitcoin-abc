@@ -477,6 +477,34 @@ function AppContent(): React.JSX.Element {
                     }
                     break;
 
+                case 'SEND_BIP21_URI_VIA_NFC':
+                    if (message.data) {
+                        if (Platform.OS === 'android') {
+                            const PaymentRequestModule =
+                                NativeModules.PaymentRequestModule;
+                            if (
+                                PaymentRequestModule &&
+                                PaymentRequestModule.setBip21Uri
+                            ) {
+                                PaymentRequestModule.setBip21Uri(message.data);
+                            }
+                        }
+                    }
+                    break;
+
+                case 'CLEAR_BIP21_URI_NFC':
+                    if (Platform.OS === 'android') {
+                        const PaymentRequestModule =
+                            NativeModules.PaymentRequestModule;
+                        if (
+                            PaymentRequestModule &&
+                            PaymentRequestModule.clearBip21Uri
+                        ) {
+                            PaymentRequestModule.clearBip21Uri();
+                        }
+                    }
+                    break;
+
                 case 'LOCALE_CHANGED':
                     // Locale changed in WebView, sync to React Native
                     if (message.data) {

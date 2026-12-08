@@ -68,6 +68,9 @@ import noCameraIcon from './assets/camera.svg';
 import qrCodeIcon from './assets/qrcode.svg';
 import settingsIcon from './assets/settings.svg';
 import paybuttonLogo from './assets/paybutton.svg';
+import paymentIcon from './assets/payment.svg';
+import { PaymentRequestScreen } from './screen/payment-request';
+import { PaymentRequestManager } from './payment-request';
 
 // ============================================================================
 // GLOBALS
@@ -104,6 +107,12 @@ let sendScreen: SendScreen | null = null;
 
 // Create global instance of MainScreen
 let mainScreen: MainScreen | null = null;
+
+// Create global instance of PaymentRequestManager
+let paymentRequest: PaymentRequestManager | null = null;
+
+// Create global instace of PointOfSaleScreen
+let paymentRequestScreen: PaymentRequestScreen | null = null;
 
 // Create global instance of ErrorModal
 let errorModal: ErrorModal | null = null;
@@ -144,6 +153,7 @@ function hideLoadingScreen() {
 
 declare global {
     interface Window {
+        openPaymentRequest: () => void;
         openHistory: () => void;
         openSettings: () => void;
     }
@@ -156,6 +166,11 @@ window.openHistory = () => {
     }
 };
 window.openSettings = () => navigation.showScreen(Screen.Settings);
+window.openPaymentRequest = () => {
+    if (paymentRequestScreen) {
+        paymentRequestScreen.show();
+    }
+};
 
 // ============================================================================
 // WALLET MANAGEMENT FUNCTIONS
@@ -646,6 +661,14 @@ async function initializeApp() {
         historyIconEl.src = historyIcon;
     }
 
+    // Set the payment request icon source
+    const paymentRequestIconEl = document.getElementById(
+        'payment-request-icon',
+    ) as HTMLImageElement;
+    if (paymentRequestIconEl) {
+        paymentRequestIconEl.src = paymentIcon;
+    }
+
     // Set the no camera icon source
     const noCameraIconEl = document.getElementById(
         'no-camera-icon',
@@ -780,6 +803,19 @@ async function initializeApp() {
     historyScreen = new HistoryScreen({
         transactionHistory,
         navigation,
+    });
+
+    if (paymentRequest) {
+        paymentRequest.updateWallet(ecashWallet);
+    } else {
+        paymentRequest = new PaymentRequestManager(ecashWallet, chronik);
+    }
+
+    paymentRequestScreen = new PaymentRequestScreen({
+        paymentRequest,
+        navigation,
+        appSettings,
+        priceFetcher,
     });
 
     settingsScreen = new SettingsScreen({

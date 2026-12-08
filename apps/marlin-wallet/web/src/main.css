@@ -374,7 +374,8 @@ body.standalone-web {
 }
 
 .history-button,
-.settings-button {
+.settings-button,
+.payment-request-button {
     background: none;
     border: none;
     width: 36px;
@@ -908,12 +909,12 @@ body.standalone-web {
     position: relative;
 }
 
-#amount-slider {
+.amount-slider {
     accent-color: white;
     padding: 0;
 }
 
-#amount-slider:focus {
+.amount-slider:focus {
     box-shadow: none;
 }
 
@@ -921,7 +922,7 @@ body.standalone-web {
  * Make the slider thumb bigger for touch application.
  * This doesn't work for Firefox (and maybe others).
  */
-#amount-slider::-webkit-slider-thumb {
+.amount-slider::-webkit-slider-thumb {
     border-radius: 50%;
     box-shadow: 0 3px 12px rgba(0, 0, 0, 0.4);
     border: 14px solid white;
@@ -994,7 +995,8 @@ body.standalone-web {
     opacity: 0.8;
 }
 
-.send-actions {
+.send-actions,
+.send-request-actions {
     display: flex;
     gap: 15px;
     margin-top: 10px;
@@ -1013,7 +1015,8 @@ body.standalone-web {
     }
 }
 
-.send-actions .btn {
+.send-actions .btn,
+.send-request-actions .btn {
     flex: 1;
     font-size: 1.1em;
 }

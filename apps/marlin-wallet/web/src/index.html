@@ -113,6 +113,20 @@ file COPYING or http://www.opensource.org/licenses/mit-license.php.
                             />
                         </button>
                     </div>
+                    <div class="payment-request-btn">
+                        <button
+                            class="payment-request-button"
+                            onclick="openPaymentRequest()"
+                        >
+                            <img
+                                id="payment-request-icon"
+                                alt="Payment Request"
+                                width="24"
+                                height="24"
+                                data-i18n="[alt]main.paymentRequest"
+                            />
+                        </button>
+                    </div>
                     <div class="settings-btn">
                         <button
                             class="settings-button"
@@ -258,6 +272,7 @@ file COPYING or http://www.opensource.org/licenses/mit-license.php.
                             <input
                                 type="range"
                                 id="amount-slider"
+                                class="amount-slider"
                                 min="5.46"
                                 max="100"
                                 step="0.01"
@@ -316,6 +331,59 @@ file COPYING or http://www.opensource.org/licenses/mit-license.php.
                                 Loading transactions...
                             </p>
                         </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment request screen -->
+        <div id="payment-request-screen" class="screen hidden">
+            <div class="screen-header">
+                <button class="back-btn" id="payment-request-back-btn">
+                    <img
+                        alt="Back"
+                        class="back-arrow-icon"
+                        data-i18n="[alt]app.back"
+                    />
+                </button>
+                <!-- TODO: i18n for title -->
+                <h2>Request eCash payment</h2>
+            </div>
+
+            <div class="container">
+                <div class="card">
+                    <div class="form-group">
+                        <label for="payment-request-amount"
+                            ><span data-i18n="send.amount">Amount</span> (<span
+                                id="payment-request-ticker-label"
+                            ></span
+                            >)</label
+                        >
+                        <input
+                            type="number"
+                            id="payment-request-amount"
+                            placeholder="0.00"
+                            step="0.01"
+                            min="0"
+                        />
+                    </div>
+
+                    <div class="send-request-actions">
+                        <button
+                            class="btn btn-secondary"
+                            id="payment-request-cancel-send-nfc"
+                            data-i18n="payment-request.cancel"
+                        >
+                            Cancel
+                        </button>
+                        <button
+                            class="btn btn-primary"
+                            id="payment-request-confirm-send-nfc"
+                        >
+                            <span data-i18n="payment-request.send-via-nfc"
+                                >Send request via NFC</span
+                            >
+                        </button>
                     </div>
                 </div>
             </div>

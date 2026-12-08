@@ -5,10 +5,10 @@
 package com.marlinwallet.app;
 
 import android.util.Log;
-
 import com.facebook.react.bridge.ReactApplicationContext;
 import com.facebook.react.bridge.ReactContextBaseJavaModule;
 import com.facebook.react.bridge.ReactMethod;
+import com.marlinwallet.app.NfcHceService;
 
 /**
  * React Native module to signal when payment request listener is ready
@@ -69,6 +69,24 @@ public class PaymentRequestModule extends ReactContextBaseJavaModule {
         } else {
             callback = cb;
         }
+    }
+
+    /**
+     * Called by React Native when it wants to share a bip21 uri payment request.
+     * TODO: Not sure this belongs here...
+     */
+    @ReactMethod
+    public void setBip21Uri(String uri) {
+        NfcHceService.setBip21Uri(uri);
+    }
+
+    /**
+     * Called by React Native when it wants to clear any active bip21 uri payment request from being shared.
+     * TODO: Not sure this belongs here...
+     */
+    @ReactMethod
+    public void clearBip21Uri() {
+        NfcHceService.clearBip21Uri();
     }
 }
 

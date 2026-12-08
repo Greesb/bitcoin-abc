@@ -47,6 +47,7 @@
     "main": {
         "generatingWallet": "Generating wallet...",
         "history": "History",
+        "paymentRequest": "Payment request",
         "scanQRCode": "Scan QR Code",
         "settings": "Settings",
         "title": "Marlin Wallet",

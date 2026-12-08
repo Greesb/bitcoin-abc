@@ -13,12 +13,14 @@ export enum Screen {
     Send = 'send',
     History = 'history',
     Settings = 'settings',
+    PaymentRequest = 'payment-request',
 }
 
 export class Navigation {
     private mainScreen: HTMLElement | null;
     private sendScreen: HTMLElement | null;
     private historyScreen: HTMLElement | null;
+    private paymentRequestScreen: HTMLElement | null;
     private settingsScreen: HTMLElement | null;
     private currentScreen: Screen | null = null;
 
@@ -27,6 +29,9 @@ export class Navigation {
         this.sendScreen = document.getElementById('send-screen');
         this.historyScreen = document.getElementById('history-screen');
         this.settingsScreen = document.getElementById('settings-screen');
+        this.paymentRequestScreen = document.getElementById(
+            'payment-request-screen',
+        );
     }
 
     // Hide all screens
@@ -42,6 +47,9 @@ export class Navigation {
         }
         if (this.settingsScreen) {
             this.settingsScreen.classList.add('hidden');
+        }
+        if (this.paymentRequestScreen) {
+            this.paymentRequestScreen.classList.add('hidden');
         }
     }
 
@@ -68,6 +76,11 @@ export class Navigation {
             case Screen.Settings:
                 if (this.settingsScreen) {
                     this.settingsScreen.classList.remove('hidden');
+                }
+                break;
+            case Screen.PaymentRequest:
+                if (this.paymentRequestScreen) {
+                    this.paymentRequestScreen.classList.remove('hidden');
                 }
                 break;
         }
