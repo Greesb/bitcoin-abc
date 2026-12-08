@@ -62,7 +62,7 @@ public class PaymentRequestModule extends ReactContextBaseJavaModule {
     /**
      * Set a callback to be notified when listener is ready
      */
-    public static void setReadyCallback(PaymentRequestReadyCallback cb) {
+    public static void setListenerReadyCallback(PaymentRequestReadyCallback cb) {
         if (listenerReady) {
             // Already ready, call immediately
             cb.onListenerReady();

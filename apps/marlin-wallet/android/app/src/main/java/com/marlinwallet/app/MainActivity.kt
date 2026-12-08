@@ -73,7 +73,7 @@ class MainActivity : ReactActivity() {
     pendingSharedImageReadFailed = false
 
     // Set up callback to be notified when listener is ready
-    PaymentRequestModule.setReadyCallback {
+    PaymentRequestModule.setListenerReadyCallback {
       if (pendingPaymentUri != null) {
         tryToSendPendingPaymentRequestToReact()
       }
