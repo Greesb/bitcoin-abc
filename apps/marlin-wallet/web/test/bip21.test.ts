@@ -173,6 +173,28 @@ describe('bip21.ts', function () {
             expect(createBip21Uri(address, 0)).to.not.include('amount');
             expect(createBip21Uri(address, -100)).to.not.include('amount');
         });
+
+        it('Should create BIP21 URI with address and opRetunRaw only', function () {
+            const address = 'ecash:prfhcnyqnl5cgrnmlfmms675w93ld7mvvqd0y8lz07';
+            const uri = createBip21Uri(address, null, '0401020304');
+            expect(uri).to.equal(
+                'ecash:prfhcnyqnl5cgrnmlfmms675w93ld7mvvqd0y8lz07?op_return_raw=0401020304',
+            );
+        });
+
+        it('Should create BIP21 URI with address, amount and opRetunRaw', function () {
+            const address = 'ecash:prfhcnyqnl5cgrnmlfmms675w93ld7mvvqd0y8lz07';
+            const uri = createBip21Uri(address, 12345, '0401020304');
+            expect(uri).to.equal(
+                'ecash:prfhcnyqnl5cgrnmlfmms675w93ld7mvvqd0y8lz07?amount=123.45&op_return_raw=0401020304',
+            );
+        });
+        it('Should not create BIP21 URI with invalid opReturnRaw', function () {
+            const address = 'ecash:prfhcnyqnl5cgrnmlfmms675w93ld7mvvqd0y8lz07';
+            expect(() => createBip21Uri(address, null, '040102z304')).to.throw(
+                'op_return_raw 040102z304 is not a valid value',
+            );
+        });
     });
 
     describe('parseBip21Uri', function () {

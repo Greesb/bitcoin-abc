@@ -55,14 +55,23 @@ function bip21ParseError(kind: Bip21Error, uri: string): Bip21ParseResult {
     };
 }
 
+function validateOpReturnRaw(opReturnRaw: string): boolean {
+    return /^[0-9A-F]+$/.test(opReturnRaw) && opReturnRaw.length % 2 === 0;
+}
+
 /**
  * Create a BIP21 URI from an address and optional amount
  *
  * @param address - The eCash address (may include network prefix like "ectest:" or "ecash:")
  * @param amountSats - Optional amount in satoshis (will be converted to XEC in the URI)
- * @returns A BIP21 URI string (e.g., "ecash:address" or "ecash:address?amount=100.00")
+ * @param opReturnRaw - Optional, defaults to undefined, the opReturnRaw to add in the uri string
+ * @returns A BIP21 URI string (e.g., "ecash:address", "ecash:address?amount=100.00", "ecash:address?amount=100.00&op_return_raw=040A020F04)
  */
-export function createBip21Uri(address: string, amountSats?: number): string {
+export function createBip21Uri(
+    address: string,
+    amountSats?: number,
+    opReturnRaw: string | undefined = undefined,
+): string {
     // Strip any existing prefix to get the raw address
     const rawAddress = address.includes(':') ? address.split(':')[1] : address;
 
@@ -74,6 +83,17 @@ export function createBip21Uri(address: string, amountSats?: number): string {
         // Convert satoshis to XEC using the standard conversion function
         const amountXec = atomsToUnit(amountSats, XEC_ASSET.decimals);
         bip21Uri += `?amount=${amountXec.toFixed(XEC_ASSET.decimals)}`;
+    }
+
+    if (opReturnRaw !== undefined && opReturnRaw.length > 0) {
+        if (!validateOpReturnRaw(opReturnRaw.toUpperCase())) {
+            throw new Error(
+                `op_return_raw ${opReturnRaw} is not a valid value`,
+            );
+        }
+
+        bip21Uri += bip21Uri.includes('?') ? '&' : '?';
+        bip21Uri += `op_return_raw=${opReturnRaw.toUpperCase()}`;
     }
 
     return bip21Uri;
@@ -202,7 +222,7 @@ export function parseBip21Uri(uri: string): Bip21ParseResult {
         if (opReturnRaw) {
             // Validate it's a valid hex string with even number of characters
             const cleanHex = opReturnRaw.trim().toUpperCase();
-            if (/^[0-9A-F]+$/.test(cleanHex) && cleanHex.length % 2 === 0) {
+            if (validateOpReturnRaw(cleanHex)) {
                 result.opReturnRaw = cleanHex;
             }
         }
