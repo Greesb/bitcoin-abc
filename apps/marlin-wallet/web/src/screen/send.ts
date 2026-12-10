@@ -198,6 +198,9 @@ export class SendScreen {
         }
 
         let amountPrimary: number | null = null;
+        // TODO: This is causing issues with the lowest amount possible when using
+        // fiat conversion, as the amount filled in the input is rounded down, which
+        // cause the input value to be lower than the minimum allowed value.
         if (prefillOptions?.atoms !== undefined && prefillOptions.atoms > 0) {
             amountPrimary = this.xecToPrimary(
                 atomsToUnit(prefillOptions.atoms, activeAssetDecimals()),

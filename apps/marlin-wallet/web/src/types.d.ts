@@ -7,3 +7,4 @@ declare module '*.svg' {
     export default value;
 }
 declare module '*.css';
+declare module '*.mp3';

@@ -237,7 +237,7 @@ export class MainScreen {
         }
 
         this.ui.address.textContent = address;
-        generateQRCode(address);
+        generateQRCode('qr-code', address);
     }
 
     // Update available balance display with optional animation

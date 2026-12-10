@@ -153,9 +153,9 @@ export function hideNoCameraFallback() {
     }
 }
 
-// Render the QR code for an address
-export function generateQRCode(address: string) {
-    const qrCodeEl = document.getElementById('qr-code') as HTMLElement;
+// Render the QR code for any text
+export function generateQRCode(elementId: string, text: string) {
+    const qrCodeEl = document.getElementById(elementId) as HTMLElement;
 
     qrCodeEl.innerHTML = '';
     const canvas = document.createElement('canvas');
@@ -163,7 +163,7 @@ export function generateQRCode(address: string) {
 
     QRCode.toCanvas(
         canvas,
-        address,
+        text,
         {
             width: 200,
             color: {

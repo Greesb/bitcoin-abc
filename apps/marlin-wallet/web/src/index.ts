@@ -68,6 +68,8 @@ import noCameraIcon from './assets/camera.svg';
 import qrCodeIcon from './assets/qrcode.svg';
 import settingsIcon from './assets/settings.svg';
 import paybuttonLogo from './assets/paybutton.svg';
+import paymentIcon from './assets/payment.svg';
+import { PaymentRequestScreen } from './screen/payment-request';
 
 // ============================================================================
 // GLOBALS
@@ -104,6 +106,9 @@ let sendScreen: SendScreen | null = null;
 
 // Create global instance of MainScreen
 let mainScreen: MainScreen | null = null;
+
+// Create global instace of PointOfSaleScreen
+let paymentRequestScreen: PaymentRequestScreen | null = null;
 
 // Create global instance of ErrorModal
 let errorModal: ErrorModal | null = null;
@@ -144,6 +149,7 @@ function hideLoadingScreen() {
 
 declare global {
     interface Window {
+        openPaymentRequest: () => void;
         openHistory: () => void;
         openSettings: () => void;
     }
@@ -156,6 +162,11 @@ window.openHistory = () => {
     }
 };
 window.openSettings = () => navigation.showScreen(Screen.Settings);
+window.openPaymentRequest = () => {
+    if (paymentRequestScreen) {
+        paymentRequestScreen.show();
+    }
+};
 
 // ============================================================================
 // WALLET MANAGEMENT FUNCTIONS
@@ -231,6 +242,18 @@ async function loadWalletFromMnemonic(mnemonic: string) {
             applyBip21TokenAsset,
             showError: (title, message, details) =>
                 errorModal!.show(title, message, details),
+        });
+    }
+
+    if (paymentRequestScreen) {
+        paymentRequestScreen.updateWallet(ecashWallet);
+    } else {
+        paymentRequestScreen = new PaymentRequestScreen({
+            ecashWallet,
+            navigation,
+            chronik,
+            appSettings,
+            priceFetcher,
         });
     }
 
@@ -646,6 +669,14 @@ async function initializeApp() {
         historyIconEl.src = historyIcon;
     }
 
+    // Set the payment request icon source
+    const paymentRequestIconEl = document.getElementById(
+        'payment-request-icon',
+    ) as HTMLImageElement;
+    if (paymentRequestIconEl) {
+        paymentRequestIconEl.src = paymentIcon;
+    }
+
     // Set the no camera icon source
     const noCameraIconEl = document.getElementById(
         'no-camera-icon',
@@ -740,40 +771,47 @@ async function initializeApp() {
         chronik,
         tokenId: activeTokenId(),
         onBalanceChange: async (
+            txid: string,
             fromAvailableBalanceAtoms: number,
             toAvailableBalanceAtoms: number,
             transitionalBalanceAtoms: number,
         ) => {
-            if (!mainScreen) {
-                return;
+            if (mainScreen) {
+                const pricePerXec = allowFiatForActiveAsset()
+                    ? await priceFetcher?.current({
+                          source: activeQuoteCurrency(),
+                          quote: appSettings.fiatCurrency,
+                      })
+                    : null;
+
+                mainScreen.updateTransitionalBalance(
+                    transitionalBalanceAtoms,
+                    pricePerXec,
+                );
+
+                const fromUnits = atomsToUnit(
+                    fromAvailableBalanceAtoms,
+                    activeAssetDecimals(),
+                );
+                const toUnits = atomsToUnit(
+                    toAvailableBalanceAtoms,
+                    activeAssetDecimals(),
+                );
+                mainScreen.updateAvailableBalanceDisplay(
+                    fromUnits,
+                    toUnits,
+                    pricePerXec,
+                    fromUnits !== toUnits,
+                );
             }
 
-            const pricePerXec = allowFiatForActiveAsset()
-                ? await priceFetcher?.current({
-                      source: activeQuoteCurrency(),
-                      quote: appSettings.fiatCurrency,
-                  })
-                : null;
-
-            mainScreen.updateTransitionalBalance(
-                transitionalBalanceAtoms,
-                pricePerXec,
-            );
-
-            const fromUnits = atomsToUnit(
-                fromAvailableBalanceAtoms,
-                activeAssetDecimals(),
-            );
-            const toUnits = atomsToUnit(
-                toAvailableBalanceAtoms,
-                activeAssetDecimals(),
-            );
-            mainScreen.updateAvailableBalanceDisplay(
-                fromUnits,
-                toUnits,
-                pricePerXec,
-                fromUnits !== toUnits,
-            );
+            if (paymentRequestScreen) {
+                await paymentRequestScreen.onBalanceChange(
+                    txid,
+                    fromAvailableBalanceAtoms,
+                    toAvailableBalanceAtoms,
+                );
+            }
         },
     });
 

@@ -348,7 +348,7 @@ function AppContent(): React.JSX.Element {
     };
 
     // Handle messages from the WebView
-    const handleWebViewMessage = (event: any) => {
+    const handleWebViewMessage = async (event: any) => {
         try {
             const message: WebViewMessage = JSON.parse(event.nativeEvent.data);
 
@@ -477,6 +477,34 @@ function AppContent(): React.JSX.Element {
                     }
                     break;
 
+                case 'SEND_BIP21_URI_VIA_NFC':
+                    if (message.data) {
+                        if (Platform.OS === 'android') {
+                            const PaymentRequestModule =
+                                NativeModules.PaymentRequestModule;
+                            if (
+                                PaymentRequestModule &&
+                                PaymentRequestModule.setBip21Uri
+                            ) {
+                                PaymentRequestModule.setBip21Uri(message.data);
+                            }
+                        }
+                    }
+                    break;
+
+                case 'CLEAR_BIP21_URI_NFC':
+                    if (Platform.OS === 'android') {
+                        const PaymentRequestModule =
+                            NativeModules.PaymentRequestModule;
+                        if (
+                            PaymentRequestModule &&
+                            PaymentRequestModule.clearBip21Uri
+                        ) {
+                            PaymentRequestModule.clearBip21Uri();
+                        }
+                    }
+                    break;
+
                 case 'LOCALE_CHANGED':
                     // Locale changed in WebView, sync to React Native
                     if (message.data) {
@@ -525,6 +553,32 @@ function AppContent(): React.JSX.Element {
                         killApp();
                     }, 2000);
                     break;
+
+                case 'QUERY_NFC_CAPABILITIES': {
+                    let hasNfcHce: boolean = false;
+                    if (Platform.OS === 'android') {
+                        const SystemFeaturesModule =
+                            NativeModules.SystemFeaturesModule;
+                        if (
+                            SystemFeaturesModule &&
+                            SystemFeaturesModule.hasNfcHceSystemFeature
+                        ) {
+                            console.log(
+                                'System available features: ',
+                                await SystemFeaturesModule.getAvailableSystemFeatures(),
+                            );
+                            hasNfcHce =
+                                await SystemFeaturesModule.hasNfcHceSystemFeature();
+                        }
+                    }
+                    sendMessageToWebView({
+                        type: 'NFC_CAPABILITIES_RESPONSE',
+                        data: {
+                            supportsNfcHce: hasNfcHce,
+                        },
+                    });
+                    break;
+                }
 
                 default:
                     // Unknown message type - log and ignore

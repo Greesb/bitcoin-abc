@@ -21,6 +21,7 @@ import {
     formatFirmaAmount,
 } from '../fixture/common';
 import {
+    ensureWebsocketStub,
     installChronikWebSocketStub,
     runWithChronik,
     stubCoingeckoXecFiatPrices,
@@ -178,14 +179,6 @@ function sendTx(
         size: 220,
         isFinal: false,
     };
-}
-
-function ensureWebsocketStub(win: Cypress.AUTWindow): ChronikWebSocketStub {
-    const stub = (win as WindowWithChronikWebSocketStub).__chronikWebSocketStub;
-    if (!stub) {
-        throw new Error('Chronik WebSocket stub missing');
-    }
-    return stub;
 }
 
 describe('Transitional balance', () => {

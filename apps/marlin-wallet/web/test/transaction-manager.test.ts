@@ -203,6 +203,7 @@ describe('transaction-manager.ts', function () {
             );
             expect(onBalanceChange.calledOnce).to.equal(true);
             expect(onBalanceChange.firstCall.args).to.deep.equal([
+                txid,
                 1000000, // fromAvailableBalanceSats
                 1000000, // toAvailableBalanceSats
                 amountSats, // transitionalBalanceSats
@@ -293,6 +294,7 @@ describe('transaction-manager.ts', function () {
             expect(transactionManager.getTransitionalBalanceSats()).to.equal(0);
             expect(onBalanceChange.calledOnce).to.equal(true);
             expect(onBalanceChange.firstCall.args).to.deep.equal([
+                txid,
                 1000000, // fromAvailableBalanceSats
                 1000000 + amountSats, // toAvailableBalanceSats
                 0, // transitionalBalanceSats
@@ -320,6 +322,7 @@ describe('transaction-manager.ts', function () {
             expect(transactionManager.getTransitionalBalanceSats()).to.equal(0);
             expect(onBalanceChange.calledOnce).to.equal(true);
             expect(onBalanceChange.firstCall.args).to.deep.equal([
+                txid,
                 1000000, // fromAvailableBalanceSats
                 1000000 + amountSats, // toAvailableBalanceSats
                 0, // transitionalBalanceSats
@@ -490,6 +493,7 @@ describe('transaction-manager.ts', function () {
             );
             expect(onBalanceChange.calledOnce).to.equal(true);
             expect(onBalanceChange.firstCall.args).to.deep.equal([
+                txid1,
                 1000000, // fromAvailableBalanceSats
                 1000000, // toAvailableBalanceSats
                 amountSats2, // transitionalBalanceSats

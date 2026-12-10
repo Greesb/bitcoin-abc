@@ -113,6 +113,20 @@ file COPYING or http://www.opensource.org/licenses/mit-license.php.
                             />
                         </button>
                     </div>
+                    <div id="payment-request-btn" class="payment-request-btn">
+                        <button
+                            class="payment-request-button"
+                            onclick="openPaymentRequest()"
+                        >
+                            <img
+                                id="payment-request-icon"
+                                alt="Payment Request"
+                                width="24"
+                                height="24"
+                                data-i18n="[alt]main.paymentRequest"
+                            />
+                        </button>
+                    </div>
                     <div class="settings-btn">
                         <button
                             class="settings-button"
@@ -316,6 +330,97 @@ file COPYING or http://www.opensource.org/licenses/mit-license.php.
                                 Loading transactions...
                             </p>
                         </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment request screen -->
+        <div id="payment-request-screen" class="screen hidden">
+            <div class="screen-header">
+                <button class="back-btn" id="payment-request-back-btn">
+                    <img
+                        alt="Back"
+                        class="back-arrow-icon"
+                        data-i18n="[alt]app.back"
+                    />
+                </button>
+                <h2 data-i18n="payment-request.title">Request eCash payment</h2>
+            </div>
+
+            <div id="payment-request-received" class="container hidden">
+                <!-- Shown when payment request has been received and validated -->
+                <div class="card">
+                    <!-- TODO: Dynamic width+height based on media size -->
+                    <svg
+                        width="64px"
+                        height="64px"
+                        viewBox="0 0 48 48"
+                        version="1"
+                        xmlns="http://www.w3.org/2000/svg"
+                    >
+                        <polygon
+                            fill="#4ADE80"
+                            points="40.6,12.1 17,35.7 7.4,26.1 4.6,29 17,41.3 43.4,14.9"
+                        />
+                    </svg>
+                    <h3 data-i18n="payment-request.received">
+                        Payment received !
+                    </h3>
+                    <br />
+                    <div>
+                        Received <span id="payment-received-amount"></span>
+                        <span id="payment-received-amount-ticker"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="payment-request-form" class="container">
+                <div class="card">
+                    <div class="form-group">
+                        <label for="payment-request-amount"
+                            ><span data-i18n="send.amount">Amount</span> (<span
+                                id="payment-request-ticker-label"
+                            ></span
+                            >)</label
+                        >
+                        <input
+                            type="number"
+                            id="payment-request-amount"
+                            placeholder="0.00"
+                            step="0.01"
+                            min="0"
+                        />
+                    </div>
+
+                    <div
+                        id="payment-request-nfc-ready"
+                        class="hidden"
+                        data-i18n="payment-request.nfcReady"
+                    >
+                        Payment request ready to be sent via NFC
+                    </div>
+
+                    <div class="send-request-actions">
+                        <button
+                            class="btn btn-secondary"
+                            id="payment-request-cancel"
+                            data-i18n="payment-request.cancel"
+                        >
+                            Cancel
+                        </button>
+                        <button
+                            class="btn btn-primary"
+                            id="payment-request-create"
+                        >
+                            <span data-i18n="payment-request.create"
+                                >Create payment request</span
+                            >
+                        </button>
+                    </div>
+
+                    <div class="qr-code hidden" id="payment-request-qr-code">
+                        <!-- QR code will be generated here -->
                     </div>
                 </div>
             </div>

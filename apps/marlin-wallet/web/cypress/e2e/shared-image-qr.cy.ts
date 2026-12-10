@@ -5,6 +5,7 @@
 import { visitWithWalletMnemonic, waitForMainLoaded } from '../fixture/common';
 import { runWithChronik, stubCoingeckoXecFiatPrices } from '../fixture/stubs';
 import { createBip21Uri } from '../../src/bip21';
+import { XEC_ASSET } from '../../src/supported-assets';
 
 /** Matches `cypress/fixture/chronik/qzrfaekxtl75jsgf30evmnzh9esjmx5wzu0vnzdxy2.json`. */
 const TEST_MNEMONIC =
@@ -111,7 +112,9 @@ describe('Shared image QR (native bridge)', () => {
 
             const bip21PaymentRecipient =
                 'ecash:qqa9lv3kjd8vq7952p7rq0f6lkpqvlu0cydvxtd70g';
-            expect(createBip21Uri(bip21PaymentRecipient, 1000)).to.equal(
+            expect(
+                createBip21Uri(bip21PaymentRecipient, XEC_ASSET.ticker, 1000),
+            ).to.equal(
                 'ecash:qqa9lv3kjd8vq7952p7rq0f6lkpqvlu0cydvxtd70g?amount=10.00',
             );
 

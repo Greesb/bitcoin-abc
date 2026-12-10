@@ -11,6 +11,7 @@ import {
     parseUint256Hex,
 } from '../src/bip21';
 import { FIRMA_TOKEN, XEC_ASSET } from '../src/supported-assets';
+import { OP_RETURN_MAX_BYTES } from 'ecash-lib';
 
 const expect = chai.expect;
 
@@ -145,7 +146,7 @@ describe('bip21.ts', function () {
     describe('createBip21Uri', function () {
         it('Should create BIP21 URI with address only', function () {
             const address = 'ecash:prfhcnyqnl5cgrnmlfmms675w93ld7mvvqd0y8lz07';
-            const uri = createBip21Uri(address);
+            const uri = createBip21Uri(address, XEC_ASSET.ticker);
             expect(uri).to.equal(
                 'ecash:prfhcnyqnl5cgrnmlfmms675w93ld7mvvqd0y8lz07',
             );
@@ -154,7 +155,7 @@ describe('bip21.ts', function () {
         it('Should create BIP21 URI with address and amount', function () {
             const address = 'ecash:prfhcnyqnl5cgrnmlfmms675w93ld7mvvqd0y8lz07';
             const amountSats = 12345; // 100 XEC
-            const uri = createBip21Uri(address, amountSats);
+            const uri = createBip21Uri(address, XEC_ASSET.ticker, amountSats);
             expect(uri).to.equal(
                 'ecash:prfhcnyqnl5cgrnmlfmms675w93ld7mvvqd0y8lz07?amount=123.45',
             );
@@ -162,7 +163,7 @@ describe('bip21.ts', function () {
 
         it('Should handle address without prefix', function () {
             const address = 'prfhcnyqnl5cgrnmlfmms675w93ld7mvvqd0y8lz07';
-            const uri = createBip21Uri(address);
+            const uri = createBip21Uri(address, XEC_ASSET.ticker);
             expect(uri).to.equal(
                 'ecash:prfhcnyqnl5cgrnmlfmms675w93ld7mvvqd0y8lz07',
             );
@@ -170,8 +171,117 @@ describe('bip21.ts', function () {
 
         it('Should not include amount if zero or negative', function () {
             const address = 'ecash:prfhcnyqnl5cgrnmlfmms675w93ld7mvvqd0y8lz07';
-            expect(createBip21Uri(address, 0)).to.not.include('amount');
-            expect(createBip21Uri(address, -100)).to.not.include('amount');
+            expect(createBip21Uri(address, XEC_ASSET.ticker, 0)).to.not.include(
+                'amount',
+            );
+            expect(
+                createBip21Uri(address, XEC_ASSET.ticker, -100),
+            ).to.not.include('amount');
+        });
+
+        it('Should create BIP21 URI with address and opRetunRaw only', function () {
+            const address = 'ecash:prfhcnyqnl5cgrnmlfmms675w93ld7mvvqd0y8lz07';
+            const uri = createBip21Uri(
+                address,
+                XEC_ASSET.ticker,
+                undefined,
+                '0401020304',
+            );
+            expect(uri).to.equal(
+                'ecash:prfhcnyqnl5cgrnmlfmms675w93ld7mvvqd0y8lz07?op_return_raw=0401020304',
+            );
+        });
+
+        it('Should create BIP21 URI with address, amount and opRetunRaw', function () {
+            const address = 'ecash:prfhcnyqnl5cgrnmlfmms675w93ld7mvvqd0y8lz07';
+            const uri = createBip21Uri(
+                address,
+                XEC_ASSET.ticker,
+                12345,
+                '0401020304',
+            );
+            expect(uri).to.equal(
+                'ecash:prfhcnyqnl5cgrnmlfmms675w93ld7mvvqd0y8lz07?amount=123.45&op_return_raw=0401020304',
+            );
+        });
+
+        it('Should not create BIP21 URI with opReturnRaw with invalid chars', function () {
+            const address = 'ecash:prfhcnyqnl5cgrnmlfmms675w93ld7mvvqd0y8lz07';
+            expect(() =>
+                createBip21Uri(
+                    address,
+                    XEC_ASSET.ticker,
+                    undefined,
+                    '040102z304',
+                ),
+            ).to.throw('op_return_raw "040102z304" is not a valid value');
+        });
+
+        it('Should not add an empty opReturnRaw to a BIP21 URI', function () {
+            const address = 'ecash:prfhcnyqnl5cgrnmlfmms675w93ld7mvvqd0y8lz07';
+            const uri = createBip21Uri(address, XEC_ASSET.ticker, 12345, '');
+            expect(uri).to.equal(
+                'ecash:prfhcnyqnl5cgrnmlfmms675w93ld7mvvqd0y8lz07?amount=123.45',
+            );
+        });
+
+        it('Should not create a BIP21 URI with an opReturnRaw too long', function () {
+            const address = 'ecash:prfhcnyqnl5cgrnmlfmms675w93ld7mvvqd0y8lz07';
+            const opReturnRaw = '0a'.repeat(OP_RETURN_MAX_BYTES);
+            expect(() =>
+                createBip21Uri(
+                    address,
+                    XEC_ASSET.ticker,
+                    undefined,
+                    opReturnRaw,
+                ),
+            ).to.throw('op_return_raw is too long');
+        });
+
+        it('Should allow to create a BIP21 URI with FIRMA token and no amount', function () {
+            const address = 'ecash:prfhcnyqnl5cgrnmlfmms675w93ld7mvvqd0y8lz07';
+            const uri = createBip21Uri(
+                address,
+                FIRMA_TOKEN.ticker,
+                undefined,
+                undefined,
+            );
+            expect(uri).to.equal(
+                `ecash:prfhcnyqnl5cgrnmlfmms675w93ld7mvvqd0y8lz07?token_id=${FIRMA_TOKEN.tokenId!}`,
+            );
+        });
+
+        it('Should allow to create a BIP21 URI with FIRMA token and an amount', function () {
+            const address = 'ecash:prfhcnyqnl5cgrnmlfmms675w93ld7mvvqd0y8lz07';
+            const uri = createBip21Uri(
+                address,
+                FIRMA_TOKEN.ticker,
+                12345,
+                undefined,
+            );
+            expect(uri).to.equal(
+                `ecash:prfhcnyqnl5cgrnmlfmms675w93ld7mvvqd0y8lz07?token_id=${FIRMA_TOKEN.tokenId!}&token_decimalized_qty=1.2345`,
+            );
+        });
+
+        it('Should allow to create a BIP21 URI with FIRMA token, an amount and an op_return_raw', function () {
+            const address = 'ecash:prfhcnyqnl5cgrnmlfmms675w93ld7mvvqd0y8lz07';
+            const uri = createBip21Uri(
+                address,
+                FIRMA_TOKEN.ticker,
+                12345,
+                '0401020304',
+            );
+            expect(uri).to.equal(
+                `ecash:prfhcnyqnl5cgrnmlfmms675w93ld7mvvqd0y8lz07?token_id=${FIRMA_TOKEN.tokenId!}&token_decimalized_qty=1.2345&op_return_raw=0401020304`,
+            );
+        });
+
+        it('Should reject to create a BIP21 URI with an unknown ticker', function () {
+            const address = 'ecash:prfhcnyqnl5cgrnmlfmms675w93ld7mvvqd0y8lz07';
+            expect(() => createBip21Uri(address, 'foo', 12345)).to.throw(
+                'Unknown ticker foo',
+            );
         });
     });
 

@@ -7,6 +7,7 @@ import { isValidECashAddress } from './address-manager';
 import { atomsToUnit, unitToAtoms } from './amount';
 import { SUPPORTED_ASSETS, XEC_ASSET } from './supported-assets';
 import { t } from './i18n';
+import { OP_RETURN_MAX_BYTES } from 'ecash-lib';
 
 /** Query parameter names Marlin accepts on BIP21 URIs. */
 const SUPPORTED_BIP21_QUERY_KEYS = new Set([
@@ -56,24 +57,62 @@ function bip21ParseError(kind: Bip21Error, uri: string): Bip21ParseResult {
 }
 
 /**
+ * Validate it's a valid hex string with an even number of characters.
+ **/
+function validateOpReturnRaw(opReturnRaw: string): boolean {
+    return opReturnRaw.length % 2 == 0 && /^[0-9A-F]+$/.test(opReturnRaw);
+}
+
+/**
  * Create a BIP21 URI from an address and optional amount
  *
  * @param address - The eCash address (may include network prefix like "ectest:" or "ecash:")
+ * @param assetTicker - The ticker of the token (e.g., "XEC", "FIRMA"), can only be one of the asset from SUPPORTED_ASSETS
  * @param amountSats - Optional amount in satoshis (will be converted to XEC in the URI)
- * @returns A BIP21 URI string (e.g., "ecash:address" or "ecash:address?amount=100.00")
+ * @param opReturnRaw - Optional, defaults to undefined, the opReturnRaw to add in the uri string
+ * @returns A BIP21 URI string (e.g., "ecash:address", "ecash:address?amount=100.00", "ecash:address?amount=100.00&op_return_raw=040A020F04)
  */
-export function createBip21Uri(address: string, amountSats?: number): string {
+export function createBip21Uri(
+    address: string,
+    assetTicker: string,
+    amountSats?: number,
+    opReturnRaw?: string,
+): string {
     // Strip any existing prefix to get the raw address
     const rawAddress = address.includes(':') ? address.split(':')[1] : address;
 
     // Build BIP21 URI with config prefix
     let bip21Uri = config.bip21Prefix + rawAddress;
 
+    const matched = SUPPORTED_ASSETS.find(a => a.ticker === assetTicker);
+    if (!matched) {
+        throw new Error(`Unknown ticker ${assetTicker}`);
+    }
     // Add amount parameter if provided and positive
     if (amountSats && amountSats > 0) {
-        // Convert satoshis to XEC using the standard conversion function
-        const amountXec = atomsToUnit(amountSats, XEC_ASSET.decimals);
-        bip21Uri += `?amount=${amountXec.toFixed(XEC_ASSET.decimals)}`;
+        const unitAmount = atomsToUnit(amountSats, matched.decimals);
+        if (matched.ticker === 'XEC') {
+            bip21Uri += `?amount=${unitAmount.toFixed(matched.decimals)}`;
+        } else if (matched.tokenId) {
+            bip21Uri += `?token_id=${matched.tokenId}&token_decimalized_qty=${unitAmount.toFixed(matched.decimals)}`;
+        }
+    } else if (matched.ticker !== 'XEC') {
+        bip21Uri += `?token_id=${matched.tokenId}`;
+    }
+
+    if (opReturnRaw !== undefined && opReturnRaw.length > 0) {
+        if (opReturnRaw.length >= 2 * OP_RETURN_MAX_BYTES) {
+            throw new Error(`op_return_raw is too long`);
+        }
+
+        if (!validateOpReturnRaw(opReturnRaw.toUpperCase())) {
+            throw new Error(
+                `op_return_raw "${opReturnRaw}" is not a valid value`,
+            );
+        }
+
+        bip21Uri += bip21Uri.includes('?') ? '&' : '?';
+        bip21Uri += `op_return_raw=${opReturnRaw.toUpperCase()}`;
     }
 
     return bip21Uri;
@@ -200,9 +239,8 @@ export function parseBip21Uri(uri: string): Bip21ParseResult {
         // Parse op_return_raw parameter if present
         const opReturnRaw = url.searchParams.get('op_return_raw');
         if (opReturnRaw) {
-            // Validate it's a valid hex string with even number of characters
             const cleanHex = opReturnRaw.trim().toUpperCase();
-            if (/^[0-9A-F]+$/.test(cleanHex) && cleanHex.length % 2 === 0) {
+            if (validateOpReturnRaw(cleanHex)) {
                 result.opReturnRaw = cleanHex;
             }
         }

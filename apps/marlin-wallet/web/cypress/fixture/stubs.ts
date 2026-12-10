@@ -134,6 +134,16 @@ export function installChronikWebSocketStub(
     win.WebSocket = Replacement as unknown as typeof WebSocket;
 }
 
+export function ensureWebsocketStub(
+    win: Cypress.AUTWindow,
+): ChronikWebSocketStub {
+    const stub = (win as WindowWithChronikWebSocketStub).__chronikWebSocketStub;
+    if (!stub) {
+        throw new Error('Chronik WebSocket stub missing');
+    }
+    return stub;
+}
+
 /**
  * Stub `POST …/broadcast-txs` with a successful `BroadcastTxsResponse`. Decodes
  * the request and returns one random txid per `rawTx` (same shape ecash-wallet

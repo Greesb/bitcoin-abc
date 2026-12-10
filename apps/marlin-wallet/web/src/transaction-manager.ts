@@ -26,6 +26,7 @@ export interface TransactionManagerParams {
     /** null = track XEC (sats); otherwise track this token's atoms */
     tokenId: string | null;
     onBalanceChange: (
+        txid: string,
         fromAvailableBalanceAtoms: number,
         toAvailableBalanceAtoms: number,
         transitionalBalanceAtoms: number,
@@ -157,6 +158,7 @@ export class TransactionManager {
         if (tx !== false) {
             this.transitionalBalanceAtoms = this.calculateTransitionalBalance();
             await this.params.onBalanceChange(
+                txid,
                 this.availableBalanceAtoms,
                 this.availableBalanceAtoms,
                 this.transitionalBalanceAtoms,
@@ -188,7 +190,7 @@ export class TransactionManager {
             tx = pending_tx;
         }
 
-        await this.finalizeTransaction(tx.amountAtoms);
+        await this.finalizeTransaction(txid, tx.amountAtoms);
         webViewLog(
             `Pre-consensus finalized transaction ${txid}: ${atomsToUnit(
                 tx.amountAtoms,
@@ -211,7 +213,7 @@ export class TransactionManager {
                 : PostConsensusFinalizationResult.ALREADY_FINALIZED;
         if (status === PostConsensusFinalizationResult.NEWLY_FINALIZED) {
             tx.state = 'finalized';
-            await this.finalizeTransaction(tx.amountAtoms);
+            await this.finalizeTransaction(txid, tx.amountAtoms);
             webViewLog(`Post-consensus finalized pending transaction ${txid}`);
         }
 
@@ -229,6 +231,7 @@ export class TransactionManager {
         delete this.pendingAmounts[txid];
         this.transitionalBalanceAtoms = this.calculateTransitionalBalance();
         await this.params.onBalanceChange(
+            txid,
             this.availableBalanceAtoms,
             this.availableBalanceAtoms,
             this.transitionalBalanceAtoms,
@@ -280,11 +283,15 @@ export class TransactionManager {
         return this.pendingAmounts[txid];
     }
 
-    private async finalizeTransaction(amountAtoms: number): Promise<void> {
+    private async finalizeTransaction(
+        txid: string,
+        amountAtoms: number,
+    ): Promise<void> {
         const fromAvailable = this.availableBalanceAtoms;
         this.availableBalanceAtoms += amountAtoms;
         this.transitionalBalanceAtoms = this.calculateTransitionalBalance();
         await this.params.onBalanceChange(
+            txid,
             fromAvailable,
             this.availableBalanceAtoms,
             this.transitionalBalanceAtoms,

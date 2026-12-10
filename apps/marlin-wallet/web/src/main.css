@@ -374,7 +374,8 @@ body.standalone-web {
 }
 
 .history-button,
-.settings-button {
+.settings-button,
+.payment-request-button {
     background: none;
     border: none;
     width: 36px;
@@ -994,7 +995,8 @@ body.standalone-web {
     opacity: 0.8;
 }
 
-.send-actions {
+.send-actions,
+.send-request-actions {
     display: flex;
     gap: 15px;
     margin-top: 10px;
@@ -1013,7 +1015,8 @@ body.standalone-web {
     }
 }
 
-.send-actions .btn {
+.send-actions .btn,
+.send-request-actions .btn {
     flex: 1;
     font-size: 1.1em;
 }
@@ -1537,4 +1540,9 @@ body.standalone-web {
     font-family: ui-monospace, monospace;
     max-height: 200px;
     overflow-y: auto;
+}
+
+#payment-request-received:not(.hidden) .card h3 {
+    font-size: 1.2em;
+    font-weight: 400;
 }

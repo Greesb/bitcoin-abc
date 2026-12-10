@@ -47,6 +47,7 @@
     "main": {
         "generatingWallet": "Generating wallet...",
         "history": "History",
+        "paymentRequest": "Payment request",
         "scanQRCode": "Scan QR Code",
         "settings": "Settings",
         "title": "Marlin Wallet",
@@ -72,6 +73,13 @@
     },
     "paybutton": {
         "title": "PayButton"
+    },
+    "payment-request": {
+        "cancel": "Clear payment request",
+        "create": "Create payment request",
+        "nfcReady": "Payment request ready to be sent via NFC",
+        "received": "Payment received !",
+        "title": "Request payment"
     },
     "send": {
         "amount": "Amount",

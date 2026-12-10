@@ -52,21 +52,6 @@ const DUST_AMOUNT_XEC = atomsToUnit(
 const MIN_FIRMA_SLIDER_PRIMARY = 1 / Math.pow(10, FIRMA_TOKEN.decimals);
 
 /**
- * BIP21 token URI for a built-in Marlin asset (`token_id` + optional
- * `token_decimalized_qty`).
- */
-function firmaTokenBip21Uri(
-    ecashAddress: string,
-    tokenDecimalizedQty?: string,
-): string {
-    const base = `${ecashAddress}?token_id=${FIRMA_TOKEN.tokenId}`;
-    if (tokenDecimalizedQty === undefined) {
-        return base;
-    }
-    return `${base}&token_decimalized_qty=${tokenDecimalizedQty}`;
-}
-
-/**
  * Parse the leading number from a primary `formatPrice(..., XEC)` cell (e.g. `1,234.56 XEC`).
  */
 function parsePrimaryXecDisplay(text: string): number {
@@ -188,7 +173,11 @@ describe('Send', () => {
 
     describe('BIP21 URI pasted into recipient field', () => {
         it('fills address and amount from URI', () => {
-            const uri = createBip21Uri(WALLET_ADDRESS, 10_000);
+            const uri = createBip21Uri(
+                WALLET_ADDRESS,
+                XEC_ASSET.ticker,
+                10_000,
+            );
             runWithChronik(CHRONIK_STUB, () => {
                 visitWithWalletMnemonic(TEST_MNEMONIC, {
                     requireHoldToSend: false,
@@ -219,7 +208,7 @@ describe('Send', () => {
         });
 
         it('fills fields, shows PayButton logo for PayButton op_return_raw', () => {
-            const uri = `${createBip21Uri(WALLET_ADDRESS, 2500)}&op_return_raw=0450415900`;
+            const uri = `${createBip21Uri(WALLET_ADDRESS, XEC_ASSET.ticker, 2500)}&op_return_raw=0450415900`;
             runWithChronik(CHRONIK_STUB, () => {
                 visitWithWalletMnemonic(TEST_MNEMONIC, {
                     requireHoldToSend: false,
@@ -249,7 +238,7 @@ describe('Send', () => {
         });
 
         it('fills amount but hides PayButton logo for non-PayButton op_return_raw', () => {
-            const uri = `${createBip21Uri(WALLET_ADDRESS, 2500)}&op_return_raw=deadbeef`;
+            const uri = `${createBip21Uri(WALLET_ADDRESS, XEC_ASSET.ticker, 2500)}&op_return_raw=deadbeef`;
             runWithChronik(CHRONIK_STUB, () => {
                 visitWithWalletMnemonic(TEST_MNEMONIC, {
                     requireHoldToSend: false,
@@ -309,7 +298,11 @@ describe('Send', () => {
         });
 
         it('switches to XEC when a XEC BIP21 URI is pasted while Firma is active', () => {
-            const uri = createBip21Uri(WALLET_ADDRESS, 10_000);
+            const uri = createBip21Uri(
+                WALLET_ADDRESS,
+                XEC_ASSET.ticker,
+                10_000,
+            );
             runWithChronik(CHRONIK_STUB, () => {
                 visitWithWalletMnemonic(TEST_MNEMONIC, {
                     requireHoldToSend: false,
@@ -334,8 +327,11 @@ describe('Send', () => {
         });
 
         it('switches to Firma and fills amount when a Firma token BIP21 URI is pasted', () => {
-            const tokenQty = '0.5000';
-            const uri = firmaTokenBip21Uri(WALLET_ADDRESS, tokenQty);
+            const uri = createBip21Uri(
+                WALLET_ADDRESS,
+                FIRMA_TOKEN.ticker,
+                5000,
+            );
             runWithChronik(CHRONIK_STUB, () => {
                 visitWithWalletMnemonic(TEST_MNEMONIC, {
                     requireHoldToSend: false,
@@ -351,7 +347,7 @@ describe('Send', () => {
                 cy.get('#recipient-address').should('have.class', 'valid');
                 cy.get('#ticker-label').should('contain', 'FIRMA');
                 cy.get('#send-amount')
-                    .should('have.value', tokenQty)
+                    .should('have.value', '0.5000')
                     .and('have.attr', 'readonly');
                 cy.get('#amount-slider').should('be.disabled');
                 cy.get('#fee-display').should('be.visible');
@@ -359,7 +355,7 @@ describe('Send', () => {
         });
 
         it('switches to Firma without locking amount when token_decimalized_qty is omitted', () => {
-            const uri = firmaTokenBip21Uri(WALLET_ADDRESS);
+            const uri = createBip21Uri(WALLET_ADDRESS, FIRMA_TOKEN.ticker);
             runWithChronik(CHRONIK_STUB, () => {
                 visitWithWalletMnemonic(TEST_MNEMONIC, {
                     requireHoldToSend: false,
@@ -385,7 +381,7 @@ describe('Send', () => {
         });
 
         it('switches to Firma without locking amount when token_decimalized_qty has too many decimals', () => {
-            const uri = firmaTokenBip21Uri(WALLET_ADDRESS, '1.23456');
+            const uri = `${WALLET_ADDRESS}?token_id=${FIRMA_TOKEN.tokenId}&token_decimalized_qty=1.23456`;
             runWithChronik(CHRONIK_STUB, () => {
                 visitWithWalletMnemonic(TEST_MNEMONIC, {
                     requireHoldToSend: false,
@@ -1161,7 +1157,6 @@ describe('Send', () => {
      * number as if it were FIRMA units.
      */
     it('builds the requested Firma atoms when fiat is primary (JPY BIP21 prefill)', () => {
-        const tokenQty = '0.0010';
         const expectedAtoms = 10n;
         const fiatDerivedAtoms = 1_500n;
 
@@ -1177,7 +1172,11 @@ describe('Send', () => {
             selectFirmaAsset();
             openManualSendScreen();
             pasteBip21UriIntoRecipient(
-                firmaTokenBip21Uri(WALLET_ADDRESS, tokenQty),
+                createBip21Uri(
+                    WALLET_ADDRESS,
+                    FIRMA_TOKEN.ticker,
+                    Number(expectedAtoms),
+                ),
             );
 
             cy.get('#ticker-label').should('contain', 'JPY');
